@@ -1,0 +1,1 @@
+# ecolink-smart-waste-platform
