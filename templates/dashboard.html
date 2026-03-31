@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--dark">
+  <div class="page-hero-content">
+    <div class="page-badge">📊 Live Analytics</div>
+    <h1>EcoLink Dashboard</h1>
+    <p>Real-time overview of all waste listings, buyers, and environmental impact.</p>
+  </div>
+</section>
+
+<section class="dashboard-section">
+  <div class="container">
+
+    <!-- KPI CARDS -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon">📦</div>
+        <div class="kpi-data">
+          <div class="kpi-num">{{ wastes|length }}</div>
+          <div class="kpi-label">Total Listings</div>
+        </div>
+        <div class="kpi-trend up">↑ Active</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">🏢</div>
+        <div class="kpi-data">
+          <div class="kpi-num">{{ buyers|length }}</div>
+          <div class="kpi-label">Total Buyers</div>
+        </div>
+        <div class="kpi-trend up">↑ Registered</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon">⚖️</div>
+        <div class="kpi-data">
+          <div class="kpi-num">{{ total_waste_kg }} kg</div>
+          <div class="kpi-label">Waste Available</div>
+        </div>
+        <div class="kpi-trend">📈 Total</div>
+      </div>
+      <div class="kpi-card kpi-card--green">
+        <div class="kpi-icon">🌍</div>
+        <div class="kpi-data">
+          <div class="kpi-num">{{ co2_saved }} kg</div>
+          <div class="kpi-label">CO₂ Saved</div>
+        </div>
+        <div class="kpi-trend up">🌱 Offset</div>
+      </div>
+      <div class="kpi-card kpi-card--gold">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-data">
+          <div class="kpi-num">₹{{ revenue }}</div>
+          <div class="kpi-label">Est. Revenue</div>
+        </div>
+        <div class="kpi-trend up">↑ Potential</div>
+      </div>
+    </div>
+
+    <!-- TABLES ROW -->
+    <div class="tables-row">
+
+      <!-- WASTE TABLE -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <h2>♻️ Waste Listings</h2>
+            <p>{{ wastes|length }} active entries</p>
+          </div>
+          <a href="/producer" class="btn btn-sm">+ Add Waste</a>
+        </div>
+        {% if wastes %}
+        <div class="table-wrapper">
+          <table class="eco-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Business</th>
+                <th>Waste Type</th>
+                <th>Qty (kg)</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Listed On</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for w in wastes %}
+              <tr>
+                <td><span class="id-pill">{{ w.id }}</span></td>
+                <td><strong>{{ w.business_name }}</strong></td>
+                <td>
+                  <span class="type-tag type-{{ w.waste_type.lower().replace(' ', '-') }}">
+                    {{ w.waste_type }}
+                  </span>
+                </td>
+                <td>{{ w.quantity }}</td>
+                <td>📍 {{ w.location }}</td>
+                <td>
+                  {% set c = w.get('contact', '') %}
+                  {% if c %}
+                    {% if '@' in c %}
+                      <a href="mailto:{{ c }}" class="contact-chip contact-chip--email">✉️ {{ c }}</a>
+                    {% else %}
+                      <a href="tel:{{ c }}" class="contact-chip contact-chip--phone">📞 {{ c }}</a>
+                    {% endif %}
+                  {% else %}
+                    <span style="color:var(--text-muted);font-size:0.8rem">—</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.85rem">{{ w.timestamp }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="table-empty">
+          <p>No waste listings yet. <a href="/producer">Add the first one →</a></p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- BUYER TABLE -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <h2>🏭 Registered Buyers</h2>
+            <p>{{ buyers|length }} active buyers</p>
+          </div>
+          <a href="/buyer" class="btn btn-sm">+ Add Buyer</a>
+        </div>
+        {% if buyers %}
+        <div class="table-wrapper">
+          <table class="eco-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Buyer Name</th>
+                <th>Accepts</th>
+                <th>Capacity (kg)</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in buyers %}
+              <tr>
+                <td><span class="id-pill">{{ b.id }}</span></td>
+                <td><strong>{{ b.buyer_name }}</strong></td>
+                <td>
+                  <span class="type-tag type-{{ b.accepted_waste_type.lower().replace(' ', '-') }}">
+                    {{ b.accepted_waste_type }}
+                  </span>
+                </td>
+                <td>{{ b.capacity }}</td>
+                <td>📍 {{ b.location }}</td>
+                <td>
+                  {% set c = b.get('contact', '') %}
+                  {% if c %}
+                    {% if '@' in c %}
+                      <a href="mailto:{{ c }}" class="contact-chip contact-chip--email">✉️ {{ c }}</a>
+                    {% else %}
+                      <a href="tel:{{ c }}" class="contact-chip contact-chip--phone">📞 {{ c }}</a>
+                    {% endif %}
+                  {% else %}
+                    <span style="color:var(--text-muted);font-size:0.8rem">—</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.85rem">{{ b.timestamp }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="table-empty">
+          <p>No buyers registered yet. <a href="/buyer">Register the first one →</a></p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- QUICK LINKS -->
+    <div class="quick-links">
+      <a href="/match" class="quick-link">
+        <span>🤖</span>
+        <strong>Run Smart Match</strong>
+        <span class="arrow">→</span>
+      </a>
+      <a href="/producer" class="quick-link">
+        <span>♻️</span>
+        <strong>Add Waste Listing</strong>
+        <span class="arrow">→</span>
+      </a>
+      <a href="/buyer" class="quick-link">
+        <span>🏭</span>
+        <strong>Register Buyer</strong>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

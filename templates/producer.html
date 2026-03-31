@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}List Your Waste{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--green">
+  <div class="page-hero-content">
+    <div class="page-badge">♻️ Waste Producer</div>
+    <h1>List Your Waste</h1>
+    <p>Register your reusable waste and get matched with the right buyer instantly.</p>
+  </div>
+</section>
+
+<section class="form-section">
+  <div class="form-layout">
+
+    <!-- FORM CARD -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <span class="form-icon">📋</span>
+        <div>
+          <h2>Waste Registration Form</h2>
+          <p>Fill in your business and waste details below.</p>
+        </div>
+      </div>
+
+      {% if success %}
+      <div class="alert alert-success">
+        <span>✅</span>
+        <div>
+          <strong>Waste listed successfully!</strong>
+          <p>Your listing has been added. You can now check the Smart Match page to find buyers.</p>
+        </div>
+        <a href="/match" class="btn btn-sm">Find Buyers →</a>
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/producer" class="eco-form">
+        <div class="form-group">
+          <label for="business_name">🏪 Business Name</label>
+          <input type="text" id="business_name" name="business_name"
+                 placeholder="e.g. Green Bites Bakery" required>
+        </div>
+
+        <div class="form-group">
+          <label for="waste_type">🗂️ Waste Type</label>
+          <div class="select-wrapper">
+            <select id="waste_type" name="waste_type" required>
+              <option value="" disabled selected>Select waste category</option>
+              <option value="Organic">🥦 Organic Waste</option>
+              <option value="Plastic">🧴 Plastic Waste</option>
+              <option value="Paper">📄 Paper Waste</option>
+              <option value="Food Waste">🍱 Food Waste</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="quantity">⚖️ Quantity (kg)</label>
+            <input type="number" id="quantity" name="quantity"
+                   placeholder="e.g. 50" min="0.1" step="0.1" required>
+          </div>
+          <div class="form-group">
+            <label for="location">📍 Location</label>
+            <input type="text" id="location" name="location"
+                   placeholder="e.g. Delhi, Lucknow" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact">📞 Contact (Phone or Email)</label>
+          <input type="text" id="contact" name="contact"
+                 placeholder="e.g. 9876543210 or you@email.com" required>
+          <span class="field-hint">Buyers will use this to reach you directly.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">
+          <span>Submit Waste Listing</span>
+          <span>→</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- SIDE INFO -->
+    <div class="form-sidebar">
+      <div class="info-card">
+        <h3>💡 Why List on EcoLink?</h3>
+        <ul class="benefit-list">
+          <li><span>💰</span> Earn revenue from waste (₹5/kg est.)</li>
+          <li><span>🌍</span> Reduce your carbon footprint</li>
+          <li><span>🤝</span> Get matched with local buyers</li>
+          <li><span>📊</span> Track your environmental impact</li>
+          <li><span>⚡</span> Fast, simple registration</li>
+        </ul>
+      </div>
+
+      <div class="info-card info-card--tip">
+        <h3>📌 Waste Types We Accept</h3>
+        <div class="waste-type-list">
+          <span class="badge badge-organic">🥦 Organic</span>
+          <span class="badge badge-plastic">🧴 Plastic</span>
+          <span class="badge badge-paper">📄 Paper</span>
+          <span class="badge badge-food">🍱 Food Waste</span>
+        </div>
+        <p style="margin-top:1rem;font-size:0.9rem;color:var(--text-muted)">
+          More categories coming soon: Metal, E-Waste, Textile.
+        </p>
+      </div>
+
+      <div class="info-card info-card--formula">
+        <h3>📐 Revenue Formula</h3>
+        <div class="formula-box">
+          <code>Revenue = Quantity × ₹5</code>
+          <code>CO₂ Saved = Quantity × 2 kg</code>
+        </div>
+        <p>Based on average market rates for waste exchange in India.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

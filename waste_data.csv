@@ -1,0 +1,5 @@
+id,business_name,waste_type,quantity,location,contact,timestamp
+1,Good Bakery,Food Waste,80,Delhi,9876543210,2026-03-29 22:14
+2,FreshMart Superstore,Organic,150,dehli,9898989810,2026-03-29 22:15
+3,PrintZone Office Supplies,Paper,200,Mumbai,printzone@gmail.com,2026-03-29 22:15
+4,QuickPack Industries,Plastic,120,Lucknow,9876541230,2026-03-29 22:16

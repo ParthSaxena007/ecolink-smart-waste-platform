@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Register as Buyer{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--blue">
+  <div class="page-hero-content">
+    <div class="page-badge">🏭 Waste Buyer</div>
+    <h1>Register as a Buyer</h1>
+    <p>Tell us what waste you accept and get matched with producers in your area.</p>
+  </div>
+</section>
+
+<section class="form-section">
+  <div class="form-layout">
+
+    <!-- FORM CARD -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <span class="form-icon">🏢</span>
+        <div>
+          <h2>Buyer Registration Form</h2>
+          <p>Register your facility's waste acceptance details.</p>
+        </div>
+      </div>
+
+      {% if success %}
+      <div class="alert alert-success">
+        <span>✅</span>
+        <div>
+          <strong>Buyer registered successfully!</strong>
+          <p>Your profile is live. Check Smart Match to see available waste listings.</p>
+        </div>
+        <a href="/match" class="btn btn-sm">View Matches →</a>
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/buyer" class="eco-form">
+        <div class="form-group">
+          <label for="buyer_name">🏭 Buyer / Facility Name</label>
+          <input type="text" id="buyer_name" name="buyer_name"
+                 placeholder="e.g. GreenCycle Recyclers Pvt Ltd" required>
+        </div>
+
+        <div class="form-group">
+          <label for="accepted_waste_type">🗂️ Accepted Waste Type</label>
+          <div class="select-wrapper">
+            <select id="accepted_waste_type" name="accepted_waste_type" required>
+              <option value="" disabled selected>Select waste you accept</option>
+              <option value="Organic">🥦 Organic Waste</option>
+              <option value="Plastic">🧴 Plastic Waste</option>
+              <option value="Paper">📄 Paper Waste</option>
+              <option value="Food Waste">🍱 Food Waste</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="capacity">📦 Capacity (kg/week)</label>
+            <input type="number" id="capacity" name="capacity"
+                   placeholder="e.g. 500" min="1" step="1" required>
+          </div>
+          <div class="form-group">
+            <label for="location">📍 Location</label>
+            <input type="text" id="location" name="location"
+                   placeholder="e.g. Delhi, Lucknow" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact">📞 Contact (Phone or Email)</label>
+          <input type="text" id="contact" name="contact"
+                 placeholder="e.g. 9876543210 or buyer@facility.com" required>
+          <span class="field-hint">Producers will use this to reach you after matching.</span>
+        </div>
+
+        <button type="submit" class="btn btn-secondary btn-full">
+          <span>Register as Buyer</span>
+          <span>→</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- SIDE INFO -->
+    <div class="form-sidebar">
+      <div class="info-card">
+        <h3>🏭 Who Should Register?</h3>
+        <ul class="benefit-list">
+          <li><span>♻️</span> Recycling plants & units</li>
+          <li><span>🌱</span> Compost facilities & farms</li>
+          <li><span>🐄</span> Animal feed suppliers</li>
+          <li><span>⚡</span> Biogas & energy plants</li>
+          <li><span>📦</span> Paper mills & plastic processors</li>
+        </ul>
+      </div>
+
+      <div class="info-card info-card--tip">
+        <h3>✅ Benefits for Buyers</h3>
+        <ul class="benefit-list">
+          <li><span>📍</span> Location-based matching</li>
+          <li><span>⚡</span> Regular supply of waste</li>
+          <li><span>💸</span> Competitive pricing</li>
+          <li><span>📊</span> Track purchase volume</li>
+        </ul>
+      </div>
+
+      <div class="info-card info-card--formula">
+        <h3>📐 Match Score Formula</h3>
+        <div class="formula-box">
+          <code>Type Match   = +50 pts</code>
+          <code>Capacity OK  = +30 pts</code>
+          <code>Location Match = +20 pts</code>
+        </div>
+        <p>Higher score = better match priority.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

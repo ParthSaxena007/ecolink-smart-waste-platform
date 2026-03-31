@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Smart Match{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--purple">
+  <div class="page-hero-content">
+    <div class="page-badge">🤖 AI-Powered Matching</div>
+    <h1>Smart Waste Matching</h1>
+    <p>Our algorithm connects waste producers with the best-fit buyers based on type, capacity, and location.</p>
+  </div>
+</section>
+
+<section class="match-section">
+  <div class="container">
+
+    {% if matches %}
+    <div class="match-summary">
+      <div class="summary-pill">
+        <span>🎯</span>
+        {{ matches|selectattr('matched')|list|length }} / {{ matches|length }} listings matched
+      </div>
+      <div class="summary-pill">
+        <span>💰</span>
+        Est. Revenue: ₹{{ matches|sum(attribute='revenue') }}
+      </div>
+      <div class="summary-pill">
+        <span>🌍</span>
+        CO₂ Saved: {{ matches|sum(attribute='co2') }} kg
+      </div>
+    </div>
+
+    <div class="matches-grid">
+      {% for m in matches %}
+      <div class="match-card {% if m.matched %}matched{% else %}unmatched{% endif %}">
+        <!-- WASTE INFO -->
+        <div class="match-top">
+          <div class="match-producer">
+            <div class="match-badge producer-badge">♻️ PRODUCER</div>
+            <h3>{{ m.waste.business_name }}</h3>
+            <div class="match-meta">
+              <span class="tag">{{ m.waste.waste_type }}</span>
+              <span class="tag tag-qty">{{ m.waste.quantity }} kg</span>
+              <span class="tag tag-loc">📍 {{ m.waste.location }}</span>
+            </div>
+          </div>
+
+          <!-- ARROW & SCORE -->
+          <div class="match-connector">
+            {% if m.matched %}
+              <div class="score-ring">
+                <svg viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="25" fill="none" stroke="#e0e0e0" stroke-width="5"/>
+                  <circle cx="30" cy="30" r="25" fill="none"
+                    stroke="{% if m.score >= 80 %}#22c55e{% elif m.score >= 60 %}#f59e0b{% else %}#ef4444{% endif %}"
+                    stroke-width="5"
+                    stroke-dasharray="{{ (m.score / 100) * 157 }} 157"
+                    stroke-linecap="round"
+                    transform="rotate(-90 30 30)"/>
+                </svg>
+                <div class="score-text">{{ m.score }}%</div>
+              </div>
+              <div class="connector-arrow">→</div>
+            {% else %}
+              <div class="no-match-icon">❌</div>
+            {% endif %}
+          </div>
+
+          <!-- BUYER INFO -->
+          <div class="match-buyer {% if not m.matched %}empty-buyer{% endif %}">
+            {% if m.matched %}
+            <div class="match-badge buyer-badge">🏭 BUYER</div>
+            <h3>{{ m.best_buyer.buyer_name }}</h3>
+            <div class="match-meta">
+              <span class="tag">{{ m.best_buyer.accepted_waste_type }}</span>
+              <span class="tag tag-qty">Cap: {{ m.best_buyer.capacity }} kg</span>
+              <span class="tag tag-loc">📍 {{ m.best_buyer.location }}</span>
+            </div>
+            {% else %}
+            <div class="match-badge no-badge">⚠️ NO MATCH</div>
+            <h3>No buyer found</h3>
+            <p style="color:var(--text-muted);font-size:0.9rem">No registered buyer matches this waste type yet.</p>
+            <a href="/buyer" class="btn btn-sm" style="margin-top:0.5rem">Invite a Buyer</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- MATCH STATS + CONTACT -->
+        {% if m.matched %}
+        <div class="match-bottom">
+          <div class="match-stat">
+            <div class="ms-icon">🎯</div>
+            <div class="ms-label">Match Score</div>
+            <div class="ms-value {% if m.score >= 80 %}green{% elif m.score >= 60 %}amber{% else %}red{% endif %}">{{ m.score }}%</div>
+          </div>
+          <div class="match-stat">
+            <div class="ms-icon">💰</div>
+            <div class="ms-label">Est. Revenue</div>
+            <div class="ms-value">₹{{ m.revenue }}</div>
+          </div>
+          <div class="match-stat">
+            <div class="ms-icon">🌍</div>
+            <div class="ms-label">CO₂ Saved</div>
+            <div class="ms-value green">{{ m.co2 }} kg</div>
+          </div>
+          <div class="match-stat">
+            <div class="ms-icon">📍</div>
+            <div class="ms-label">Location</div>
+            <div class="ms-value">
+              {% if m.waste.location.lower() == m.best_buyer.location.lower() %}
+                ✅ Same City
+              {% else %}
+                ⚠️ Different City
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTACT ACTIONS -->
+        <div class="match-contact-bar">
+          <div class="contact-info-block">
+            <span class="contact-label">♻️ Producer Contact</span>
+            <span class="contact-value">{{ m.waste.contact or 'Not provided' }}</span>
+          </div>
+          <div class="contact-divider"></div>
+          <div class="contact-info-block">
+            <span class="contact-label">🏭 Buyer Contact</span>
+            <span class="contact-value">{{ m.best_buyer.contact or 'Not provided' }}</span>
+          </div>
+          <div class="contact-actions">
+            {% set producer_contact = m.waste.contact %}
+            {% set buyer_contact = m.best_buyer.contact %}
+            {% set subject = "EcoLink Match – " ~ m.waste.waste_type ~ " Waste (" ~ m.waste.quantity ~ " kg)" %}
+            {% set body = "Hi " ~ m.waste.business_name ~ ",\n\nI found your waste listing on EcoLink and I'm interested in purchasing " ~ m.waste.quantity ~ " kg of " ~ m.waste.waste_type ~ " waste from " ~ m.waste.location ~ ".\n\nPlease get in touch so we can arrange the exchange.\n\nRegards,\n" ~ m.best_buyer.buyer_name %}
+
+            {% if producer_contact and '@' in producer_contact %}
+              <a href="mailto:{{ producer_contact }}?subject={{ subject | urlencode }}&body={{ body | urlencode }}"
+                 class="btn-contact btn-contact--email">
+                ✉️ Email Producer
+              </a>
+            {% elif producer_contact %}
+              <a href="tel:{{ producer_contact }}" class="btn-contact btn-contact--phone">
+                📞 Call Producer
+              </a>
+              <a href="https://wa.me/91{{ producer_contact | replace(' ','') | replace('+91','') }}?text={{ ('Hi ' ~ m.waste.business_name ~ ', I found your ' ~ m.waste.waste_type ~ ' waste listing on EcoLink and I am interested. – ' ~ m.best_buyer.buyer_name) | urlencode }}"
+                 target="_blank" class="btn-contact btn-contact--whatsapp">
+                💬 WhatsApp
+              </a>
+            {% else %}
+              <span class="no-contact-msg">No contact info provided</span>
+            {% endif %}
+
+            {% if buyer_contact and '@' in buyer_contact %}
+              <a href="mailto:{{ buyer_contact }}?subject={{ subject | urlencode }}"
+                 class="btn-contact btn-contact--email">
+                ✉️ Email Buyer
+              </a>
+            {% elif buyer_contact %}
+              <a href="tel:{{ buyer_contact }}" class="btn-contact btn-contact--phone">
+                📞 Call Buyer
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h2>No Listings Yet</h2>
+      <p>Start by registering waste producers and buyers to see smart matches here.</p>
+      <div class="empty-actions">
+        <a href="/producer" class="btn btn-primary">List Waste</a>
+        <a href="/buyer" class="btn btn-secondary">Register Buyer</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
