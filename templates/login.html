@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoLink – Login</title>
+  <meta name="description" content="Login to EcoLink smart waste exchange platform.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+
+  <!-- BG SHAPES -->
+  <div class="auth-bg">
+    <div class="auth-shape auth-shape-1"></div>
+    <div class="auth-shape auth-shape-2"></div>
+    <div class="auth-shape auth-shape-3"></div>
+  </div>
+
+  <div class="auth-wrapper">
+
+    <!-- BRAND PANEL -->
+    <div class="auth-brand-panel">
+      <a href="/" class="auth-logo">
+        <span class="logo-leaf">🌿</span>
+        <span>Eco<strong>Link</strong></span>
+      </a>
+      <h2>Turn waste into <span class="gradient-text">value</span>.</h2>
+      <p>Join hundreds of businesses reducing their environmental footprint through smart waste exchange.</p>
+      <div class="auth-stats">
+        <div class="auth-stat">
+          <strong>500+</strong>
+          <span>Businesses</span>
+        </div>
+        <div class="auth-stat">
+          <strong>10k kg</strong>
+          <span>Waste Exchanged</span>
+        </div>
+        <div class="auth-stat">
+          <strong>20t</strong>
+          <span>CO₂ Saved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGIN CARD -->
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <h1>Welcome back 👋</h1>
+        <p>Login to your EcoLink account</p>
+      </div>
+
+      {% if error %}
+      <div class="auth-alert auth-alert--error">
+        ❌ {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/login" class="auth-form" id="loginForm">
+
+        <div class="auth-form-group">
+          <label for="email">📧 Email Address</label>
+          <input type="email" id="email" name="email"
+                 placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="auth-form-group">
+          <label for="password">🔒 Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password"
+                   placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="pw-toggle" onclick="togglePw('password', this)">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full auth-submit">
+          <span>Login to EcoLink</span>
+          <span>→</span>
+        </button>
+      </form>
+
+      <!-- DEFAULT ADMIN HINT -->
+      <div class="auth-hint-box">
+        <p>🛡️ <strong>Admin?</strong> Use <code>admin@ecolink.com</code> / <code>admin123</code></p>
+      </div>
+
+      <div class="auth-divider"><span>New to EcoLink?</span></div>
+
+      <a href="/signup" class="btn btn-outline-green btn-full">
+        Create an Account
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePw(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+  </script>
+</body>
+</html>

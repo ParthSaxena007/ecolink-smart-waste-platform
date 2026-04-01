@@ -4,3 +4,6 @@ id,buyer_name,accepted_waste_type,capacity,location,contact,timestamp
 3,GreenPlast Processors,Plastic,250,Mumbai,9871234560,2026-03-29 22:17
 4,PaperMill Recyclers Ltd,Plastic,500,Mumbai,papermillrecycle@gmail.com,2026-03-29 22:17
 5,Run interprises,Paper,300,Delhi,9123456789,2026-03-31 12:53
+6,PARTH POULTRY FARM,Food Waste,45,Dehradun,parthpol121@gmail.com,2026-04-01 15:13
+7,Yellow Bites,Food Waste,100,Dehradun,bites@email.com,2026-04-01 15:53
+8,Doon biomass,Plastic,1000,Dehradun,9988776655,2026-04-01 16:00

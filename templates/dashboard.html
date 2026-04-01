@@ -57,6 +57,44 @@
       </div>
     </div>
 
+    <!-- AI STATS ROW -->
+    <div class="ai-kpi-row">
+      <div class="ai-kpi-header">
+        <span class="ai-kpi-icon">🤖</span>
+        <div>
+          <h2>AI Verified Waste</h2>
+          <p>Auto-classified entries with ML confidence scores</p>
+        </div>
+        <div class="ai-kpi-badge">Live Intelligence</div>
+      </div>
+      <div class="ai-kpi-cards">
+        <div class="ai-kpi-stat">
+          <div class="ai-stat-num">{{ ai_stats.total_verified }}</div>
+          <div class="ai-stat-label">AI Verified Entries</div>
+          <div class="ai-stat-sub">out of {{ wastes|length }} total</div>
+        </div>
+        <div class="ai-kpi-stat ai-kpi-stat--green">
+          <div class="ai-stat-num">{{ ai_stats.avg_conf }}%</div>
+          <div class="ai-stat-label">Avg Confidence</div>
+          <div class="ai-stat-sub">across all AI entries</div>
+        </div>
+        <div class="ai-kpi-stat ai-kpi-stat--purple">
+          <div class="ai-stat-num">{{ ai_stats.top_category }}</div>
+          <div class="ai-stat-label">Top Category</div>
+          <div class="ai-stat-sub">most frequently detected</div>
+        </div>
+        <div class="ai-kpi-stat ai-kpi-stat--gold">
+          <div class="ai-stat-num">
+            {% if ai_stats.total_verified > 0 %}
+              {{ ((ai_stats.total_verified / wastes|length) * 100)|round|int }}%
+            {% else %}0%{% endif %}
+          </div>
+          <div class="ai-stat-label">Verification Rate</div>
+          <div class="ai-stat-sub">listings with AI data</div>
+        </div>
+      </div>
+    </div>
+
     <!-- TABLES ROW -->
     <div class="tables-row">
 
@@ -80,6 +118,8 @@
                 <th>Qty (kg)</th>
                 <th>Location</th>
                 <th>Contact</th>
+                <th>AI Category</th>
+                <th>Confidence</th>
                 <th>Listed On</th>
               </tr>
             </thead>
@@ -103,6 +143,29 @@
                     {% else %}
                       <a href="tel:{{ c }}" class="contact-chip contact-chip--phone">📞 {{ c }}</a>
                     {% endif %}
+                  {% else %}
+                    <span style="color:var(--text-muted);font-size:0.8rem">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% set pc = w.get('predicted_category', '') %}
+                  {% if pc %}
+                    <span class="ai-cat-chip">
+                      {% if pc == 'Biomass' %}🌾
+                      {% elif pc == 'Food Waste' %}🍱
+                      {% elif pc == 'Plastic Waste' %}🧴
+                      {% elif pc == 'Wood Scrap' %}🪵
+                      {% else %}📄{% endif %}
+                      {{ pc }}
+                    </span>
+                  {% else %}
+                    <span class="no-ai-chip">— unverified</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% set cs = w.get('confidence_score', '') %}
+                  {% if cs %}
+                    <span class="confidence-badge confidence-badge--{{ cs|conf_class }}">{{ cs }}%</span>
                   {% else %}
                     <span style="color:var(--text-muted);font-size:0.8rem">—</span>
                   {% endif %}

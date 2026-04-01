@@ -6,7 +6,7 @@
   <div class="page-hero-content">
     <div class="page-badge">♻️ Waste Producer</div>
     <h1>List Your Waste</h1>
-    <p>Register your reusable waste and get matched with the right buyer instantly.</p>
+    <p>Upload a photo of your waste — our AI instantly classifies it and finds the best buyers.</p>
   </div>
 </section>
 
@@ -16,25 +16,47 @@
     <!-- FORM CARD -->
     <div class="form-card">
       <div class="form-card-header">
-        <span class="form-icon">📋</span>
+        <span class="form-icon">🤖</span>
         <div>
-          <h2>Waste Registration Form</h2>
-          <p>Fill in your business and waste details below.</p>
+          <h2>AI-Powered Waste Registration</h2>
+          <p>Upload an image to get AI classification + buyer matches.</p>
         </div>
       </div>
 
-      {% if success %}
+      {% if success and not ai_result %}
       <div class="alert alert-success">
         <span>✅</span>
         <div>
           <strong>Waste listed successfully!</strong>
-          <p>Your listing has been added. You can now check the Smart Match page to find buyers.</p>
+          <p>Your listing has been added. Our team will match you with the right buyers shortly.</p>
         </div>
-        <a href="/match" class="btn btn-sm">Find Buyers →</a>
       </div>
       {% endif %}
 
-      <form method="POST" action="/producer" class="eco-form">
+      <form method="POST" action="/producer" class="eco-form" enctype="multipart/form-data" id="wasteForm">
+
+        <!-- Image Upload Zone -->
+        <div class="form-group">
+          <label>📸 Waste Image <span class="field-hint-inline">(AI classifies automatically)</span></label>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-zone-inner" id="uploadPrompt">
+              <div class="upload-icon">🖼️</div>
+              <p class="upload-title">Drag & drop your waste photo here</p>
+              <p class="upload-sub">or <span class="upload-browse">click to browse</span></p>
+              <p class="upload-formats">Supports JPG, PNG, WEBP, GIF · Max 16 MB</p>
+            </div>
+            <div class="image-preview-wrap" id="imagePreviewWrap" style="display:none;">
+              <img id="imagePreview" src="#" alt="Waste preview" class="image-preview">
+              <button type="button" class="preview-remove" id="removeImage" title="Remove image">✕</button>
+              <div class="preview-label">
+                <span class="preview-badge">✨ AI will classify this</span>
+              </div>
+            </div>
+            <input type="file" id="waste_image" name="waste_image"
+                   accept="image/*" style="display:none;" onchange="handleFileSelect(event)">
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="business_name">🏪 Business Name</label>
           <input type="text" id="business_name" name="business_name"
@@ -42,14 +64,15 @@
         </div>
 
         <div class="form-group">
-          <label for="waste_type">🗂️ Waste Type</label>
+          <label for="waste_type">🗂️ Waste Type <span class="field-hint-inline">(help the AI)</span></label>
           <div class="select-wrapper">
             <select id="waste_type" name="waste_type" required>
               <option value="" disabled selected>Select waste category</option>
-              <option value="Organic">🥦 Organic Waste</option>
-              <option value="Plastic">🧴 Plastic Waste</option>
-              <option value="Paper">📄 Paper Waste</option>
+              <option value="Biomass">🌾 Biomass</option>
               <option value="Food Waste">🍱 Food Waste</option>
+              <option value="Plastic Waste">🧴 Plastic Waste</option>
+              <option value="Wood Scrap">🪵 Wood Scrap</option>
+              <option value="Paper Waste">📄 Paper Waste</option>
             </select>
           </div>
         </div>
@@ -74,9 +97,10 @@
           <span class="field-hint">Buyers will use this to reach you directly.</span>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full">
-          <span>Submit Waste Listing</span>
-          <span>→</span>
+        <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+          <span class="btn-icon">🤖</span>
+          <span>Analyse & List Waste</span>
+          <span class="btn-arrow">→</span>
         </button>
       </form>
     </div>
@@ -84,27 +108,25 @@
     <!-- SIDE INFO -->
     <div class="form-sidebar">
       <div class="info-card">
-        <h3>💡 Why List on EcoLink?</h3>
+        <h3>🤖 How AI Classification Works</h3>
         <ul class="benefit-list">
-          <li><span>💰</span> Earn revenue from waste (₹5/kg est.)</li>
-          <li><span>🌍</span> Reduce your carbon footprint</li>
-          <li><span>🤝</span> Get matched with local buyers</li>
-          <li><span>📊</span> Track your environmental impact</li>
-          <li><span>⚡</span> Fast, simple registration</li>
+          <li><span>📸</span> Upload a photo of your waste</li>
+          <li><span>🧠</span> AI analyses colour, texture & shape</li>
+          <li><span>🏷️</span> Predicts category + confidence score</li>
+          <li><span>🤝</span> Instantly matches with best buyers</li>
+          <li><span>✅</span> Verified listings get priority</li>
         </ul>
       </div>
 
       <div class="info-card info-card--tip">
-        <h3>📌 Waste Types We Accept</h3>
+        <h3>📌 AI Waste Categories</h3>
         <div class="waste-type-list">
-          <span class="badge badge-organic">🥦 Organic</span>
-          <span class="badge badge-plastic">🧴 Plastic</span>
-          <span class="badge badge-paper">📄 Paper</span>
+          <span class="badge badge-biomass">🌾 Biomass</span>
           <span class="badge badge-food">🍱 Food Waste</span>
+          <span class="badge badge-plastic">🧴 Plastic Waste</span>
+          <span class="badge badge-wood">🪵 Wood Scrap</span>
+          <span class="badge badge-paper">📄 Paper Waste</span>
         </div>
-        <p style="margin-top:1rem;font-size:0.9rem;color:var(--text-muted)">
-          More categories coming soon: Metal, E-Waste, Textile.
-        </p>
       </div>
 
       <div class="info-card info-card--formula">
@@ -116,7 +138,198 @@
         <p>Based on average market rates for waste exchange in India.</p>
       </div>
     </div>
-
   </div>
+
+  <!-- ═══ AI RESULT PANEL ═══ -->
+  {% if success and ai_result %}
+  <div class="ai-result-section" id="aiResultSection">
+    <div class="ai-result-header">
+      <div class="ai-header-left">
+        <div class="ai-pulse-dot"></div>
+        <span class="ai-result-title">🤖 AI Classification Complete</span>
+      </div>
+      <div class="ai-verified-badge">✅ AI Verified</div>
+    </div>
+
+    <div class="ai-result-grid">
+
+      <!-- Image Preview -->
+      <div class="ai-image-card">
+        <p class="ai-card-label">Analysed Image</p>
+        <img src="{{ ai_result.image_url }}" alt="Waste image" class="ai-analysed-img">
+      </div>
+
+      <!-- Prediction Card -->
+      <div class="ai-prediction-card">
+        <p class="ai-card-label">AI Prediction</p>
+        <div class="ai-category-display">
+          <span class="ai-category-icon">
+            {% if ai_result.category == 'Biomass' %}🌾
+            {% elif ai_result.category == 'Food Waste' %}🍱
+            {% elif ai_result.category == 'Plastic Waste' %}🧴
+            {% elif ai_result.category == 'Wood Scrap' %}🪵
+            {% else %}📄{% endif %}
+          </span>
+          <span class="ai-category-name">{{ ai_result.category }}</span>
+        </div>
+
+        {% if ai_result.declared_match %}
+        <div class="ai-match-notice match-agree">
+          ✅ Matches your selection — high confidence!
+        </div>
+        {% else %}
+        <div class="ai-match-notice match-differ">
+          ⚠️ AI suggests a different category than selected
+        </div>
+        {% endif %}
+
+        <!-- Confidence Bar -->
+        <div class="confidence-row">
+          <span class="confidence-label-text">Confidence</span>
+          <span class="confidence-badge confidence-badge--{{ ai_result.conf_class }}">
+            {{ ai_result.conf_class|capitalize }} · {{ ai_result.confidence }}%
+          </span>
+        </div>
+        <div class="confidence-bar-track">
+          <div class="confidence-bar-fill confidence-fill--{{ ai_result.conf_class }}"
+               style="--conf-width: {{ ai_result.confidence }}%"></div>
+        </div>
+
+        <!-- Score breakdown -->
+        <div class="ai-scores-grid">
+          {% for cat, score in ai_result.all_scores.items() %}
+          <div class="ai-score-item">
+            <span class="ai-score-cat">{{ cat }}</span>
+            <div class="ai-score-bar-track">
+              <div class="ai-score-bar-fill" style="width: {{ score }}%"></div>
+            </div>
+            <span class="ai-score-pct">{{ score }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Buyer Matches -->
+      <div class="ai-buyers-card">
+        <p class="ai-card-label">🤝 Suggested Buyer Matches</p>
+        {% if suggested_buyers %}
+        <ul class="buyer-match-list">
+          {% for b in suggested_buyers %}
+          <li class="buyer-match-item">
+            <div class="buyer-match-top">
+              <span class="buyer-match-name">{{ b.buyer_name }}</span>
+              <span class="buyer-match-score {% if b.match_score >= 80 %}score-high{% elif b.match_score >= 60 %}score-mid{% else %}score-low{% endif %}">
+                {{ b.match_score }}% match
+              </span>
+            </div>
+            <div class="buyer-match-meta">
+              <span>🗂️ {{ b.accepted_waste_type }}</span>
+              <span>📍 {{ b.location }}</span>
+              <span>⚖️ {{ b.capacity }} kg capacity</span>
+            </div>
+            <div class="buyer-match-bar-track">
+              <div class="buyer-match-bar-fill" style="width: {{ b.match_score }}%"></div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="no-buyers-notice">
+          <span>😕</span>
+          <p>No registered buyers match this category yet. Your listing is saved and buyers will be notified.</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+  {% endif %}
+
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ── Drag & Drop Upload ──────────────────────────────────────────────────────
+  const zone      = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('waste_image');
+  const prompt    = document.getElementById('uploadPrompt');
+  const previewWrap = document.getElementById('imagePreviewWrap');
+  const preview   = document.getElementById('imagePreview');
+  const removeBtn = document.getElementById('removeImage');
+  const submitBtn = document.getElementById('submitBtn');
+
+  if (zone) {
+    zone.addEventListener('click', (e) => {
+      if (e.target !== removeBtn) fileInput.click();
+    });
+
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('upload-zone--active');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('upload-zone--active'));
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('upload-zone--active');
+      const files = e.dataTransfer.files;
+      if (files[0]) {
+        fileInput.files = files;
+        showPreview(files[0]);
+      }
+    });
+  }
+
+  function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) showPreview(file);
+  }
+
+  function showPreview(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      preview.src = e.target.result;
+      prompt.style.display = 'none';
+      previewWrap.style.display = 'flex';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  if (removeBtn) {
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.value = '';
+      preview.src = '#';
+      previewWrap.style.display = 'none';
+      prompt.style.display = 'flex';
+    });
+  }
+
+  // ── Submit loading state ────────────────────────────────────────────────────
+  const form = document.getElementById('wasteForm');
+  if (form && submitBtn) {
+    form.addEventListener('submit', () => {
+      submitBtn.innerHTML = '<span class="btn-icon spinning">⏳</span><span>AI Analysing…</span>';
+      submitBtn.disabled = true;
+    });
+  }
+
+  // ── Auto-scroll to AI result ────────────────────────────────────────────────
+  const aiSection = document.getElementById('aiResultSection');
+  if (aiSection) {
+    setTimeout(() => {
+      aiSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+  }
+
+  // ── Animate confidence bar on load ─────────────────────────────────────────
+  const confFill = document.querySelector('.confidence-bar-fill');
+  if (confFill) {
+    confFill.style.width = '0';
+    setTimeout(() => {
+      confFill.style.width = confFill.style.getPropertyValue('--conf-width') ||
+                              confFill.getAttribute('style').match(/--conf-width:\s*([\d.]+%)/)?.[1] || '0';
+    }, 600);
+  }
+</script>
 {% endblock %}

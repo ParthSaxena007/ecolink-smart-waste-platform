@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Contact Directory – Admin{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--dark">
+  <div class="page-hero-content">
+    <div class="page-badge">🛡️ Admin Panel</div>
+    <h1>Contact Directory</h1>
+    <p>Direct contact details of all registered producers and buyers on the platform.</p>
+  </div>
+</section>
+
+<section class="dashboard-section">
+  <div class="container">
+
+    <!-- SEARCH BAR -->
+    <div class="contact-search-bar">
+      <input type="text" id="contactSearch" placeholder="🔍 Search by name, location, or waste type…"
+             oninput="filterContacts()" class="contact-search-input">
+    </div>
+
+    <div class="tables-row">
+
+      <!-- PRODUCERS PANEL -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <h2>♻️ Waste Producers</h2>
+            <p>{{ wastes|length }} registered producers</p>
+          </div>
+          <a href="/producer" class="btn btn-sm">+ Add Producer</a>
+        </div>
+
+        {% if wastes %}
+        <div class="table-wrapper" id="producerTable">
+          <table class="eco-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Business</th>
+                <th>Waste Type</th>
+                <th>Qty (kg)</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for w in wastes %}
+              <tr class="contact-row" data-search="{{ w.business_name }} {{ w.location }} {{ w.waste_type }}">
+                <td><span class="id-pill">{{ w.id }}</span></td>
+                <td><strong>{{ w.business_name }}</strong></td>
+                <td>
+                  <span class="type-tag type-{{ w.waste_type.lower().replace(' ', '-') }}">
+                    {{ w.waste_type }}
+                  </span>
+                </td>
+                <td>{{ w.quantity }} kg</td>
+                <td>📍 {{ w.location }}</td>
+                <td>
+                  {% set c = w.get('contact', '') %}
+                  {% if c %}
+                    {% if '@' in c %}
+                      <a href="mailto:{{ c }}" class="contact-chip contact-chip--email">✉️ {{ c }}</a>
+                    {% else %}
+                      <a href="tel:{{ c }}" class="contact-chip contact-chip--phone">📞 {{ c }}</a>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    {% if w.get('contact') %}
+                      {% if '@' in w.contact %}
+                        <a href="mailto:{{ w.contact }}" class="action-btn action-btn--email">✉️ Email</a>
+                      {% else %}
+                        <a href="tel:{{ w.contact }}" class="action-btn action-btn--call">📞 Call</a>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="table-empty">
+          <p>No producers registered yet. <a href="/producer">Add the first one →</a></p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- BUYERS PANEL -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <h2>🏭 Registered Buyers</h2>
+            <p>{{ buyers|length }} registered buyers</p>
+          </div>
+          <a href="/buyer" class="btn btn-sm">+ Add Buyer</a>
+        </div>
+
+        {% if buyers %}
+        <div class="table-wrapper" id="buyerTable">
+          <table class="eco-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Buyer Name</th>
+                <th>Accepts</th>
+                <th>Capacity</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in buyers %}
+              <tr class="contact-row" data-search="{{ b.buyer_name }} {{ b.location }} {{ b.accepted_waste_type }}">
+                <td><span class="id-pill">{{ b.id }}</span></td>
+                <td><strong>{{ b.buyer_name }}</strong></td>
+                <td>
+                  <span class="type-tag type-{{ b.accepted_waste_type.lower().replace(' ', '-') }}">
+                    {{ b.accepted_waste_type }}
+                  </span>
+                </td>
+                <td>{{ b.capacity }} kg/wk</td>
+                <td>📍 {{ b.location }}</td>
+                <td>
+                  {% set c = b.get('contact', '') %}
+                  {% if c %}
+                    {% if '@' in c %}
+                      <a href="mailto:{{ c }}" class="contact-chip contact-chip--email">✉️ {{ c }}</a>
+                    {% else %}
+                      <a href="tel:{{ c }}" class="contact-chip contact-chip--phone">📞 {{ c }}</a>
+                    {% endif %}
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    {% if b.get('contact') %}
+                      {% if '@' in b.contact %}
+                        <a href="mailto:{{ b.contact }}" class="action-btn action-btn--email">✉️ Email</a>
+                      {% else %}
+                        <a href="tel:{{ b.contact }}" class="action-btn action-btn--call">📞 Call</a>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="table-empty">
+          <p>No buyers registered yet. <a href="/buyer">Register the first one →</a></p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /tables-row -->
+
+    <!-- QUICK LINKS -->
+    <div class="quick-links">
+      <a href="/match" class="quick-link">
+        <span>🤖</span>
+        <strong>Run Smart Match</strong>
+        <span class="arrow">→</span>
+      </a>
+      <a href="/dashboard" class="quick-link">
+        <span>📊</span>
+        <strong>View Dashboard</strong>
+        <span class="arrow">→</span>
+      </a>
+      <a href="/producer" class="quick-link">
+        <span>♻️</span>
+        <strong>Add Waste Listing</strong>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterContacts() {
+    const query = document.getElementById('contactSearch').value.toLowerCase();
+    document.querySelectorAll('.contact-row').forEach(row => {
+      const text = row.getAttribute('data-search').toLowerCase();
+      row.style.display = text.includes(query) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

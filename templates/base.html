@@ -10,6 +10,23 @@
 </head>
 <body>
 
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash--{{ category }}">
+            <span class="flash-icon">
+              {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+            </span>
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
   <!-- NAVBAR -->
   <nav class="navbar">
     <div class="nav-inner">
@@ -17,21 +34,73 @@
         <span class="logo-leaf">🌿</span>
         <span>Eco<strong>Link</strong></span>
       </a>
+
+      {% if session.user_id %}
       <ul class="nav-links">
         <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a></li>
+
+        {# Producer sees: List Waste #}
+        {% if session.role == 'producer' or session.role == 'admin' %}
         <li><a href="/producer" class="nav-link {% if request.path == '/producer' %}active{% endif %}">List Waste</a></li>
+        {% endif %}
+
+        {# Buyer sees: Register Buyer #}
+        {% if session.role == 'buyer' or session.role == 'admin' %}
         <li><a href="/buyer" class="nav-link {% if request.path == '/buyer' %}active{% endif %}">Register Buyer</a></li>
+        {% endif %}
+
+        {# Admin sees: Smart Match + Dashboard + Contacts #}
+        {% if session.role == 'admin' %}
         <li><a href="/match" class="nav-link {% if request.path == '/match' %}active{% endif %}">Smart Match</a></li>
+        <li><a href="/admin/contacts" class="nav-link nav-link--contacts {% if request.path == '/admin/contacts' %}active{% endif %}">📋 Contacts</a></li>
         <li><a href="/dashboard" class="nav-link nav-cta {% if request.path == '/dashboard' %}active{% endif %}">Dashboard</a></li>
+        {% endif %}
       </ul>
+
+      <!-- USER BADGE + LOGOUT -->
+      <div class="nav-user">
+        <div class="user-badge">
+          <span class="user-avatar">
+            {% if session.role == 'admin' %}🛡️{% elif session.role == 'producer' %}♻️{% else %}🏭{% endif %}
+          </span>
+          <div class="user-info">
+            <span class="user-name">{{ session.name }}</span>
+            <span class="user-role role-{{ session.role }}">{{ session.role|capitalize }}</span>
+          </div>
+        </div>
+        <a href="/logout" class="btn-logout">Logout</a>
+      </div>
+      {% else %}
+      <!-- Logged-out state -->
+      <div class="nav-auth-buttons">
+        <a href="/login" class="btn-nav-login">Login</a>
+        <a href="/signup" class="btn-nav-signup">Sign Up</a>
+      </div>
+      {% endif %}
+
       <button class="hamburger" onclick="toggleMenu()">☰</button>
     </div>
+
+    <!-- MOBILE MENU -->
     <ul class="nav-links-mobile" id="mobileMenu">
-      <li><a href="/">Home</a></li>
-      <li><a href="/producer">List Waste</a></li>
-      <li><a href="/buyer">Register Buyer</a></li>
-      <li><a href="/match">Smart Match</a></li>
-      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/">🏠 Home</a></li>
+      {% if session.role == 'producer' or session.role == 'admin' %}
+      <li><a href="/producer">♻️ List Waste</a></li>
+      {% endif %}
+      {% if session.role == 'buyer' or session.role == 'admin' %}
+      <li><a href="/buyer">🏭 Register Buyer</a></li>
+      {% endif %}
+      {% if session.role == 'admin' %}
+      <li><a href="/match">🤖 Smart Match</a></li>
+      <li><a href="/admin/contacts">📋 Contacts</a></li>
+      <li><a href="/dashboard">📊 Dashboard</a></li>
+      {% endif %}
+      {% if session.user_id %}
+      <li><a href="/logout">🚪 Logout</a></li>
+      {% else %}
+      <li><a href="/login">🔑 Login</a></li>
+      <li><a href="/signup">📝 Sign Up</a></li>
+      {% endif %}
     </ul>
   </nav>
 
@@ -50,12 +119,18 @@
       </div>
       <div class="footer-links">
         <span>Built for the Planet 🌍</span>
+        {% if session.role == 'producer' or session.role == 'admin' %}
         <span>•</span>
         <a href="/producer">List Waste</a>
+        {% endif %}
+        {% if session.role == 'buyer' or session.role == 'admin' %}
         <span>•</span>
         <a href="/buyer">Buy Waste</a>
+        {% endif %}
+        {% if session.role == 'admin' %}
         <span>•</span>
         <a href="/dashboard">Dashboard</a>
+        {% endif %}
       </div>
       <p class="footer-copy">© 2025 EcoLink. All rights reserved. Made with ♻️</p>
     </div>
@@ -66,6 +141,10 @@
       const menu = document.getElementById('mobileMenu');
       menu.classList.toggle('open');
     }
+    // Auto-dismiss flashes after 5s
+    setTimeout(() => {
+      document.querySelectorAll('.flash').forEach(el => el.style.opacity = '0');
+    }, 5000);
   </script>
   {% block scripts %}{% endblock %}
 </body>

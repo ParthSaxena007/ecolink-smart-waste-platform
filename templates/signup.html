@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoLink – Sign Up</title>
+  <meta name="description" content="Create your EcoLink account as a waste producer or buyer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+
+  <div class="auth-bg">
+    <div class="auth-shape auth-shape-1"></div>
+    <div class="auth-shape auth-shape-2"></div>
+    <div class="auth-shape auth-shape-3"></div>
+  </div>
+
+  <div class="auth-wrapper">
+
+    <!-- BRAND PANEL -->
+    <div class="auth-brand-panel">
+      <a href="/" class="auth-logo">
+        <span class="logo-leaf">🌿</span>
+        <span>Eco<strong>Link</strong></span>
+      </a>
+      <h2>Join the <span class="gradient-text">circular economy</span>.</h2>
+      <p>Choose your role and start turning waste into value today.</p>
+
+      <div class="role-preview-cards">
+        <div class="role-preview-card" id="previewProducer">
+          <div class="role-preview-icon">♻️</div>
+          <div>
+            <strong>Waste Producer</strong>
+            <p>List your waste, get matched with buyers, earn revenue.</p>
+          </div>
+        </div>
+        <div class="role-preview-card" id="previewBuyer">
+          <div class="role-preview-icon">🏭</div>
+          <div>
+            <strong>Waste Buyer</strong>
+            <p>Register your facility, get matched with local producers.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGNUP CARD -->
+    <div class="auth-card auth-card--wide">
+      <div class="auth-card-header">
+        <h1>Create Account 🌱</h1>
+        <p>Start your sustainable journey with EcoLink</p>
+      </div>
+
+      {% if error %}
+      <div class="auth-alert auth-alert--error">
+        ❌ {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/signup" class="auth-form" id="signupForm">
+
+        <!-- ROLE SELECTOR -->
+        <div class="auth-form-group">
+          <label>👤 I am a…</label>
+          <div class="role-selector">
+            <label class="role-option" for="roleProducer">
+              <input type="radio" id="roleProducer" name="role" value="producer"
+                     onchange="highlightRole('producer')" required>
+              <span class="role-card" id="roleCardProducer">
+                <span class="role-card-icon">♻️</span>
+                <span class="role-card-title">Waste Producer</span>
+                <span class="role-card-desc">Restaurant, bakery, or business with reusable waste</span>
+              </span>
+            </label>
+            <label class="role-option" for="roleBuyer">
+              <input type="radio" id="roleBuyer" name="role" value="buyer"
+                     onchange="highlightRole('buyer')" required>
+              <span class="role-card" id="roleCardBuyer">
+                <span class="role-card-icon">🏭</span>
+                <span class="role-card-title">Waste Buyer</span>
+                <span class="role-card-desc">Recycler, farm, compost unit, or biogas plant</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <div class="auth-form-group">
+            <label for="name">🏪 Full Name / Business Name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="e.g. Green Bites Bakery" required autocomplete="name">
+          </div>
+          <div class="auth-form-group">
+            <label for="email">📧 Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="you@example.com" required autocomplete="email">
+          </div>
+        </div>
+
+        <div class="auth-form-row">
+          <div class="auth-form-group">
+            <label for="password">🔒 Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="password" name="password"
+                     placeholder="Min. 6 characters" required minlength="6">
+              <button type="button" class="pw-toggle" onclick="togglePw('password', this)">👁️</button>
+            </div>
+          </div>
+          <div class="auth-form-group">
+            <label for="confirm_password">🔒 Confirm Password</label>
+            <div class="password-wrapper">
+              <input type="password" id="confirm_password" name="confirm_password"
+                     placeholder="Repeat password" required minlength="6">
+              <button type="button" class="pw-toggle" onclick="togglePw('confirm_password', this)">👁️</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full auth-submit">
+          <span>Create My Account</span>
+          <span>→</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>Already have an account?</span></div>
+      <a href="/login" class="btn btn-outline-green btn-full">Login Instead</a>
+    </div>
+
+  </div>
+
+  <script>
+    function togglePw(id, btn) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+      btn.textContent = input.type === 'password' ? '👁️' : '🙈';
+    }
+    function highlightRole(role) {
+      document.getElementById('roleCardProducer').classList.toggle('role-card--active', role === 'producer');
+      document.getElementById('roleCardBuyer').classList.toggle('role-card--active', role === 'buyer');
+      document.getElementById('previewProducer').classList.toggle('role-preview-card--active', role === 'producer');
+      document.getElementById('previewBuyer').classList.toggle('role-preview-card--active', role === 'buyer');
+    }
+    // Password match validation
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      const pw  = document.getElementById('password').value;
+      const cpw = document.getElementById('confirm_password').value;
+      if (pw !== cpw) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+      }
+    });
+  </script>
+</body>
+</html>
